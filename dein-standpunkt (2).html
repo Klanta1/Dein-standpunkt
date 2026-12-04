@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Standpunkt – Partei-Match &amp; Nichtwähler-Prognose</title>
+<style>
+:root{
+  --acc:#4f46e5; --acc-soft:#eef0ff; --bg:#f6f7fb; --ink:#1c2130; --mut:#5b6272;
+  --line:#e3e6ee; --card:#ffffff; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+  --c-cdu:#2b2b2b; --c-spd:#ee2222; --c-gru:#2e9e3f; --c-fdp:#f2b705;
+  --c-lin:#d81b60; --c-afd:#039be5; --c-bsw:#bf360c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55; -webkit-text-size-adjust:100%;
+}
+#app{max-width:720px; margin:0 auto; padding:14px 14px 48px}
+header.top{display:flex; align-items:center; gap:10px; padding:6px 2px 14px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#9333ea);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto}
+.brand{font-weight:800;font-size:17px}
+.brand small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;
+  box-shadow:0 1px 3px rgba(20,24,40,.06); margin-top:14px}
+h1{font-size:clamp(1.7rem,6vw,2.4rem); line-height:1.15; margin:.2em 0}
+h2{font-size:1.25rem; margin:0 0 10px}
+h3{font-size:1.02rem; margin:16px 0 8px}
+p{margin:.5em 0}
+.mut{color:var(--mut)} .small{font-size:.85rem}
+.hero-sub{color:var(--mut); font-size:clamp(1rem,3.6vw,1.08rem)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;
+  padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;background:var(--acc);color:#fff;
+  width:100%;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.dark{background:#111827}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btnrow .btn{flex:1 1 46%}
+.opt{display:block;width:100%;text-align:left;padding:13px 15px;border:1.5px solid var(--line);
+  border-radius:14px;background:#fff;font-size:15.5px;font-family:inherit;line-height:1.45;margin:10px 0;
+  cursor:pointer;transition:border-color .12s, background .12s;color:var(--ink)}
+.opt:hover{border-color:var(--acc);background:var(--acc-soft)}
+.opt.sel{border-color:var(--acc);background:var(--acc-soft);font-weight:600}
+.opt small{display:block;color:var(--mut);font-weight:400;margin-top:2px}
+.pill{display:inline-block;background:var(--acc-soft);color:var(--acc);border-radius:999px;
+  padding:3px 12px;font-size:.78rem;font-weight:700;margin-bottom:8px}
+.progress-wrap{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 2px}
+.progress-track{height:9px;background:#e6e8f2;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#4f46e5,#9333ea);border-radius:99px;transition:width .25s}
+.progress-label{font-size:.78rem;color:var(--mut);margin-top:4px;display:flex;justify-content:space-between}
+.reveal{background:#f2f4ff;border:1px solid #dde1ff;border-left:5px solid var(--acc);border-radius:12px;
+  padding:12px 14px;margin-top:14px;font-size:.93rem}
+.star{display:flex;align-items:center;gap:9px;margin-top:12px;cursor:pointer;font-size:.92rem;
+  background:#fff;border:1.5px dashed #c9cdf5;border-radius:12px;padding:10px 12px}
+.star input{width:20px;height:20px;accent-color:var(--acc)}
+.likert{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.likert .opt{margin:0;text-align:center;font-weight:600}
+.likert .opt.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;
+  border:1.5px solid var(--line);border-radius:14px;background:#fff;margin:10px 0;cursor:pointer;font-size:15px;font-family:inherit}
+.chk input{width:20px;height:20px;accent-color:var(--acc);margin-top:2px;flex:0 0 auto}
+.chk.sel{border-color:var(--acc);background:var(--acc-soft)}
+.partybar{display:flex;align-items:center;gap:10px;margin:9px 0}
+.dot{width:14px;height:14px;border-radius:5px;flex:0 0 auto}
+.pname{width:124px;font-size:.82rem;font-weight:700;flex:0 0 auto;line-height:1.15;word-break:break-word}
+.track{flex:1;height:14px;background:#eceef6;border-radius:99px;overflow:hidden;position:relative}
+.fill{display:block;height:100%;border-radius:99px}
+.pct{width:52px;text-align:right;font-size:.86rem;font-weight:700;color:var(--mut)}
+.nvblock{background:#111827;color:#f4f5fa;border-radius:18px;padding:20px;margin-top:16px}
+.nvblock h2{color:#fff}
+.gauge{height:16px;border-radius:99px;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);position:relative;margin:14px 0 6px}
+.gauge .pin{position:absolute;top:-7px;width:30px;height:30px;border-radius:50%;background:#fff;color:#111827;
+  font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);
+  box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.badge{display:inline-block;border-radius:999px;padding:4px 14px;font-weight:800;font-size:.92rem;margin:6px 0}
+.b-green{background:#dcfce7;color:#166534}.b-yellow{background:#fef9c3;color:#713f12}
+.b-orange{background:#ffedd5;color:#9a3412}.b-red{background:#fee2e2;color:#991b1b}
+.quote{background:#1f2937;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.93rem}
+.quote .qmark{color:#a5b4fc;font-weight:800}
+.axbox{background:#1f2937;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:.95rem;line-height:1.5;color:#e7eaf3}
+.axbox b{color:#fff}
+.axbox .small.mut{color:#9aa3b5}
+.pmini{display:inline-block;background:#2a3548;color:#e7eaf3;border-radius:999px;padding:2px 10px;margin:2px 6px 2px 0;font-size:.85rem;white-space:nowrap}
+.pmini .dot{width:9px;height:9px;margin-right:5px;display:inline-block;border-radius:50%}
+details summary::-webkit-details-marker{color:#9aa3b5}
+.result-list{margin:8px 0;padding-left:0;list-style:none}
+.result-list li{margin:8px 0;padding-left:26px;position:relative;font-size:.95rem}
+.result-list li::before{position:absolute;left:0;font-weight:800}
+.result-list li.good::before{content:"✓";color:var(--ok)}
+.result-list li.bad::before{content:"✕";color:var(--bad)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.statbox{background:#f4f5fb;border-radius:14px;padding:12px 14px;text-align:center}
+.statbox b{display:block;font-size:1.5rem}
+.fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.fact b{color:var(--acc)}
+textarea.code{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius:12px;padding:10px;
+  font-family:monospace;font-size:.8rem;resize:vertical}
+footer.bot{margin-top:26px;color:var(--mut);font-size:.8rem;text-align:center}
+[hidden]{display:none !important}
+@media (max-width:560px){
+  .pname{width:100px;font-size:.76rem}
+  .pct{width:46px}
+  .statgrid{grid-template-columns:1fr}
+  .btnrow .btn{flex:1 1 100%}
+  .card{padding:15px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo">DS</div>
+    <div class="brand">Dein Standpunkt<small>Warum wählen Menschen nicht? · BTW 2025</small></div>
+  </header>
+
+  <main>
+    <!-- START -->
+    <section id="v-start">
+      <div class="card">
+        <span class="pill">Bundestagswahl 2025 · dein Leben · 28 Parteien</span>
+        <h1>Würdest du wählen?<br>Und wenn nicht: Warum?</h1>
+        <p class="hero-sub"><b>30 Szenarien aus deinem Leben</b> – Wege, Wohnen, Geld, Krieg und Frieden,
+          Überwachung, Handy, Essen – und <b>16 Fragen zu deiner Haltung</b> gegenüber Politik und Wählen.
+          Kein Ja/Nein-Politik-Quiz: Aus deinen Alltagsentscheidungen wird dein Profil – und daraus zwei
+          Antworten: <b>Deine Distanz zur Wahl</b> (mit Begründung und „was dich zurückbringen würde“) und
+          <b>deine Standpunkte</b> mit dem Beleg, welche Parteien nah bei dir sind und welche fern.</p>
+        <div class="btnrow">
+          <button class="btn" id="btn-start">Test starten</button>
+          <button class="btn ghost" id="btn-facts">Fakten: Warum Menschen nicht wählen</button>
+          <button class="btn ghost" id="btn-stats">Klassen-Statistik</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Wie die Auswertung funktioniert (Methodik)</h2>
+        <p class="small mut"><b>Distanz zur Wahl (Hauptergebnis):</b> Ausgewertet werden die Faktoren, die die
+          Wahlforschung als stärkste Prädiktoren für Nichtwahl kennt: politisches Interesse, Vertrauen in
+          Parteien, Wirksamkeitsgefühl („Wählen bringt doch nichts“), Wahlpflicht-Gefühl, organisatorischer
+          Aufwand und das soziale Umfeld. Unzufriedenheit wirkt als Kipp-Faktor: enttäuscht + resigniert =
+          hohes Risiko, enttäuscht + protestfreudig = sie geht meist wählen. Du bekommst deinen Typ, deinen
+          stärksten Faktor und konkrete Faktoren, die dich zurück an die Urne bringen würden.</p>
+        <p class="small mut"><b>Standpunkte ohne Verwässerung:</b> Deine Lebensantworten verschieben dein
+          Profil auf 9 Achsen (Markt/Staat, Offenheit, Klima, Europa, Freiheit/Zwang, Lebensweise,
+          Modernisierung, Wandel, Krieg &amp; Waffen). Verglichen wird <b>nur auf Achsen, auf denen du selbst
+          Position bezogen hast</b> – nichts wird mit Neutral-Mittwerten verwässert. Die Parteien-Positionen
+          stammen aus dem offiziellen Wahl-O-Mat-Datensatz der bpb (BTW 2025, aus den Wahlprogrammen
+          abgeleitet) und dokumentierten Programmaussagen. Die Nähe in Prozent ist der gewichtete
+          Gauß-Abstand deines Profils zur Partei-Position: nur geäußerte Positionen zählen, starke
+          Haltungen wiegen mehr, diametrale Gegensätze und Kleinparteien ohne reale Chance werden
+          abgewertet – und der Ergebnis-Teil zeigt die Kausalkette: deine Haltung → wer nah ist,
+          wer fern, und warum genau die Partei oben steht.</p>
+        <p class="small mut">🔒 Deine Antworten bleiben lokal auf diesem Gerät gespeichert. Für die Klassen-Statistik
+          kannst du am Ende einen <b>Ergebnis-Code</b> kopieren, den andere auf dieser Seite einfügen – ohne Server, ohne Anmeldung.</p>
+      </div>
+    </section>
+
+    <!-- FRAGEN -->
+    <section id="v-q" hidden>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+        <div class="progress-label"><span id="ptext"></span><span id="ptopic"></span></div>
+      </div>
+      <div class="card">
+        <div id="q-body"></div>
+        <div id="q-actions" style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+          <button class="btn" id="btn-next" hidden>Weiter →</button>
+          <button class="btn ghost" id="btn-back">← Zurück</button>
+        </div>
+        <button id="btn-skip" style="width:100%;margin-top:10px;padding:10px;border:0;background:none;color:#5b6272;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:underline">Diese Frage überspringen</button>
+      </div>
+    </section>
+
+    <!-- ERGEBNIS -->
+    <section id="v-result" hidden></section>
+    <!-- STATISTIK -->
+    <section id="v-stats" hidden></section>
+    <!-- FAKTEN -->
+    <section id="v-facts" hidden></section>
+  </main>
+
+  <footer class="bot">Dein Standpunkt · Distanz-zur-Wahl-Prognose + Standpunkte (28 Parteien,
+    Positionen aus Wahl-O-Mat-Datensatz bpb BTW 2025 &amp; Wahlprogrammen) · Nichtwahlforschung: vereinfachtes Modell</footer>
+</div>
+<script>
+"use strict";
+
+/* ============ DATEN ============
+   9 Themenachsen. Parteien-Positionen (x) abgeleitet aus den offiziellen
+   Wahl-O-Mat-Positionen der bpb (BTW 2025, aus Wahlprogrammen) und wo nötig
+   mit dokumentierten Programmaussagen korrigiert (z. B. WerteUnion/Bündnis
+   Deutschland bei Migration, Militär-Linien aus Ukraine-/Rüstungsthesen).
+   s = Gewicht je Achse (wie wichtig ist das für die Partei). */
+var AXES = {
+  markt:   {n:'Markt & Staat',        neg:'Markt / Eigenverantwortung',  pos:'Staat / Umverteilung'},
+  offen:   {n:'Offenheit & Migration',neg:'Geschlossener / Sicherheit',  pos:'Offen / Weltoffen'},
+  klima:   {n:'Klima & Natur',        neg:'Klima weniger Priorität',     pos:'Klima große Priorität'},
+  eu:      {n:'Europa',               neg:'National / EU-kritisch',      pos:'Pro-Europa'},
+  freiheit:{n:'Freiheit & Zwang',     neg:'Mehr Staat / Überwachung',    pos:'Bürgerfreiheit / Frieden'},
+  leben:   {n:'Lebensweise',          neg:'Tradition / Heimat',          pos:'Urban / Wandel'},
+  digital: {n:'Modernisierung',       neg:'Analog / Bewährt',            pos:'Digital / Forschung'},
+  wandel:  {n:'Wandel',               neg:'Bewährtes fortführen',        pos:'Fundamentaler Wandel'},
+  militaer:{n:'Krieg & Waffen',       neg:'Verhandeln / Abrüstung',      pos:'Militärhilfe / Abschreckung'}
+};
+var PARTIES = {
+  cdu:  {n:'CDU/CSU',        c:'#2b2b2b', d:'Christlich-konservativ, 2025 stärkste Kraft (28,5 %). Kernthemen: Wirtschaft, Sicherheit, eingeschränkte Migration. Regiert seit 2025.',
+        x:{markt:-1.13, offen:-0.91, klima:-0.06, eu:0.5, freiheit:-1.32, leben:-1, digital:0, wandel:-0.8, militaer:2}, s:{markt:1.5, offen:1.5, klima:1, eu:1, freiheit:1, leben:1, digital:0.5, wandel:2.5, militaer:1.2}},
+  spd:  {n:'SPD',            c:'#ee2222', d:'Sozialdemokratisch, 2025: 16,4 %. Kernthemen: Arbeit, Soziales, Rentenniveau, Europa. Regiert seit 2025.',
+        x:{markt:0.87, offen:1.56, klima:1.79, eu:1, freiheit:0.46, leben:-0.5, digital:0.5, wandel:-0.8, militaer:1.5}, s:{markt:1.5, offen:1, klima:1, eu:1, leben:0.5, freiheit:0.5, digital:0.5, wandel:2.5, militaer:1.2}},
+  gru:  {n:'Die Grünen',     c:'#2e9e3f', d:'Grün-alternativ, 2025: 11,6 %. Kernthemen: Klimaschutz, Bürger- und Menschenrechte, Europa.',
+        x:{markt:0.96, offen:1.66, klima:2, eu:1.5, freiheit:0.26, leben:1, digital:0.5, wandel:0.3, militaer:1.5}, s:{markt:1, offen:1, klima:2, eu:1.5, leben:1, freiheit:1, digital:0.5, wandel:1.3, militaer:1}},
+  fdp:  {n:'FDP',            c:'#f2b705', d:'Wirtschaftsliberal, 2025 an der 5-%-Hürde gescheitert (4,3 %). Kernthemen: Steuern runter, Bürokratieabbau, Digitalisierung.',
+        x:{markt:-1.85, offen:-0.02, klima:-0.71, eu:0.5, freiheit:0.45, leben:0.5, digital:1.5, wandel:0.4, militaer:1.5}, s:{markt:2, freiheit:1.5, digital:1.5, klima:0.5, eu:0.5, leben:0.5, offen:0.5, wandel:1, militaer:0.8}},
+  lin:  {n:'Die Linke',      c:'#d81b60', d:'Links-sozialistisch, 2025: 8,8 %. Kernthemen: Umverteilung, Mieten, Friedenspolitik, Bildung.',
+        x:{markt:1.72, offen:1.43, klima:1.99, eu:0.5, freiheit:1.25, leben:1, digital:0.5, wandel:1.3, militaer:-2}, s:{markt:2, offen:1.5, klima:1, freiheit:1, leben:1, eu:0.5, digital:0.5, wandel:1.3, militaer:1.5}},
+  afd:  {n:'AfD',            c:'#039be5', d:'Rechts-populistisch, 2025: 20,8 %. Kernthemen: Migration stark begrenzen, EU-Kritik, Opposition gegen die anderen Parteien.',
+        x:{markt:-1.35, offen:-1.53, klima:-2, eu:-2, freiheit:-0.37, leben:-2, digital:0, wandel:1.8, militaer:-1.5}, s:{markt:0.5, offen:2, klima:1.5, eu:1.5, freiheit:1, leben:1.5, digital:0.5, wandel:1.8, militaer:0.8}},
+  bsw:  {n:'BSW',            c:'#bf360c', d:'Links-konservativ (Sahra Wagenknecht), 2025: 4,97 % – knapp an der 5-%-Hürde gescheitert. Kernthemen: Umverteilung, Migration begrenzen, Frieden mit Russland.',
+        x:{markt:0.81, offen:-1.21, klima:-0.23, eu:-1.5, freiheit:0.33, leben:-1, digital:-0.5, wandel:1.8, militaer:-2}, s:{markt:1.5, offen:1.5, klima:0.5, eu:1.5, leben:0.5, freiheit:0.5, digital:0.5, wandel:1.8, militaer:1.5}},
+  volt: {n:'Volt',           c:'#502379', d:'Pro-europäisch, liberal-progressiv, pro-digital. 2025: 0,7 %. Will evidenzbasierte Politik und ein föderales Europa.',
+        x:{markt:1.26, offen:1.66, klima:2, eu:2, freiheit:0.3, leben:1, digital:1.5, wandel:0.9, militaer:1.5}, s:{markt:0.5, offen:1, klima:1, eu:2, freiheit:1, leben:1, digital:1.5, wandel:1, militaer:0.8}},
+  fw:   {n:'Freie Wähler',   c:'#f28c28', d:'Parteien-kritisch, pragmatisch, stark in Kommunen und auf dem Land. 2025 unter 1 % bundesweit.',
+        x:{markt:-0.88, offen:0.03, klima:0.29, eu:-0.5, freiheit:0.17, leben:-1.5, digital:-0.5, wandel:-0.4, militaer:1.5}, s:{markt:1, offen:0.5, klima:0.5, eu:0.5, freiheit:0.5, leben:1.5, digital:0.5, wandel:1, militaer:0.8}},
+  mlpd: {n:'MLPD',           c:'#b71c1c', d:'Kommunistisch, klassische Arbeiterparteikämpfe, anti-kapitalistisch, internationalistisch. 2025 weit unter 1 %.',
+        x:{markt:1.54, offen:1.11, klima:1.94, eu:-1, freiheit:1.29, leben:0, digital:0, wandel:2, militaer:-2}, s:{markt:2, offen:1, klima:0.5, eu:1, freiheit:0.5, leben:0.5, digital:0.5, wandel:1.5, militaer:1}},
+  buend:{n:'Bündnis Deutschland', c:'#6d4c41', d:'Konservativ, EU-kritisch, rechts von der Union,Migration strikt begrenzen. 2025 weit unter 1 %.',
+        x:{markt:-1.54, offen:-1.2, klima:-1.62, eu:-1.5, freiheit:0.18, leben:-2, digital:0, wandel:1.2, militaer:2}, s:{markt:1, offen:1.5, klima:0.5, eu:1, leben:1.5, freiheit:0.5, digital:0.5, wandel:1.2, militaer:0.8}},
+  tier: {n:'Tierschutzpartei', c:'#6a994e', d:'Tierrechte, Umweltschutz, Pazifismus. 2025 unter 1 %. Fordert das Ende der Massentierhaltung.',
+        x:{markt:1.4, offen:1.56, klima:2, eu:0.5, freiheit:1.01, leben:1.5, digital:0, wandel:0.5, militaer:-0.5}, s:{markt:0.5, offen:0.5, klima:2, eu:0.5, freiheit:1, leben:1, digital:0.5, wandel:0.6, militaer:0.8}},
+  basis:{n:'dieBasis',       c:'#c0ca33', d:'Basisdemokratisch, aus Corona-Protesten entstanden. Schwerpunkt: Bürgerfreiheiten, Impfkommission-Reform. 2025 weit unter 1 %.',
+        x:{markt:0.12, offen:-0.31, klima:-1.07, eu:-0.5, freiheit:1.29, leben:0, digital:0, wandel:1.8, militaer:-1.5}, s:{markt:0.5, offen:0.5, klima:0.5, eu:0.5, freiheit:2, leben:0.5, digital:0.5, wandel:1.5, militaer:0.8}},
+  partei:{n:'Die PARTEI',    c:'#8b0000', d:'Satirisch gegründet, inzwischen real pro-EU und sozialpolitisch, Anti-Korruption. 2025 weit unter 1 %.',
+        x:{markt:1.44, offen:1.56, klima:1.84, eu:2, freiheit:0.64, leben:0.5, digital:0.5, wandel:0.5, militaer:0.5}, s:{markt:1, offen:0.5, klima:0.5, eu:2, freiheit:0.5, leben:0.5, digital:0.5, wandel:0.6, militaer:0.5}},
+  tod:  {n:'Team Todenhöfer', c:'#1b5e20', d:'Friedenspartei (Gerechtigkeitspartei), Schwerpunkt Pazifismus und Menschenrechte, besonders im Nahen Osten. 2025 weit unter 1 %.',
+        x:{markt:0.5, offen:1.76, klima:0.74, eu:0.5, freiheit:1.75, leben:0, digital:0, wandel:1.6, militaer:-2}, s:{markt:1, offen:0.5, klima:1, eu:0.5, freiheit:2, leben:0.5, digital:0.5, wandel:1.2, militaer:1.5}},
+  pir:  {n:'Piratenpartei',  c:'#ff8800', d:'Digitale Freiheiten, Datenschutz, Transparenz, zivile Rechte. 2025 weit unter 1 %.',
+        x:{markt:1.02, offen:1.56, klima:1.69, eu:0.5, freiheit:1.52, leben:0.5, digital:2, wandel:1, militaer:-0.5}, s:{markt:0.5, offen:0.5, klima:0.5, eu:0.5, freiheit:2, leben:0.5, digital:2, wandel:0.8, militaer:0.8}},
+  oedp: {n:'ÖDP',            c:'#33691e', d:'Ökologisch-konservativ, Naturschutz statt Wachstum, Euro-kritisch. 2025 weit unter 1 %.',
+        x:{markt:1.35, offen:0.78, klima:2, eu:-0.5, freiheit:0.76, leben:-0.5, digital:-0.5, wandel:0.4, militaer:-1}, s:{markt:1, offen:0.5, klima:2, eu:0.5, leben:1, freiheit:0.5, digital:0.5, wandel:0.6, militaer:0.8}},
+  pdh:  {n:'Partei der Humanisten', c:'#7e57c2', d:'Säkular, liberal, fortschrittsorientiert („Fakten, Freiheit, Fortschritt“). 2025 weit unter 1 %.',
+        x:{markt:0.61, offen:1.66, klima:1.16, eu:1, freiheit:0.77, leben:1.5, digital:1, wandel:0.7, militaer:0.5}, s:{markt:0.5, offen:1, klima:0.5, eu:1, freiheit:1.5, leben:1.5, digital:1, wandel:0.7, militaer:0.6}},
+  pdf:  {n:'Partei des Fortschritts', c:'#00acc1', d:'Technologie-optimistisch: Klimaschutz durch Innovation, Forschung, beschleunigte Verwaltung. 2025 weit unter 1 %.',
+        x:{markt:0.18, offen:0.56, klima:1.99, eu:1, freiheit:0.45, leben:1, digital:2, wandel:0.9, militaer:0.5}, s:{markt:0.5, offen:0.5, klima:1.5, eu:0.5, freiheit:1, leben:0.5, digital:2, wandel:0.8, militaer:0.6}},
+  mera: {n:'MERA25',         c:'#e64a19', d:'Bündnis um Yanis Varoufakis: für europäische Unabhängigkeit (weg von USA), soziale Wirtschaft und Frieden. 2025 weit unter 1 %.',
+        x:{markt:1.53, offen:1.01, klima:1.94, eu:-0.5, freiheit:1.25, leben:0.5, digital:0.5, wandel:1.2, militaer:-1.5}, s:{markt:1.5, offen:1, klima:1, eu:1.5, freiheit:1, leben:0.5, digital:0.5, wandel:1, militaer:1.2}},
+  ssw:  {n:'SSW',            c:'#00796b', d:'Minderheitenpartei der dänischen und nordfriesischen Minderheit in Schleswig-Holstein, pragmatisch-zentristisch. 2025: 1 Wahlkreismandat.',
+        x:{markt:1.39, offen:1.56, klima:1.79, eu:1, freiheit:0.2, leben:-0.5, digital:0, wandel:-0.3, militaer:1}, s:{markt:0.5, offen:0.5, klima:0.5, eu:1, leben:0.5, freiheit:0.5, digital:0.5, wandel:0.5, militaer:0.5}},
+  verj: {n:'Verjüngungsforschung', c:'#4dd0e1', d:'Single-Issue-Partei: staatliche Förderung von Forschung zu Verjüngung und Lebensverlängerung. 2025 weit unter 1 %.',
+        x:{markt:0.1, offen:0, klima:0, eu:0.5, freiheit:0.1, leben:0, digital:1.5, wandel:0.5, militaer:0}, s:{markt:0.5, eu:0.5, freiheit:0.5, digital:1.5, leben:0.5, offen:0.5, klima:0.5, wandel:0.5, militaer:0.5}},
+  bc:   {n:'Bündnis C',      c:'#795548', d:'Christlich-fundamentalistisch, traditionelle Werte, Schöpfungsschutz. 2025 weit unter 1 %.',
+        x:{markt:-1.26, offen:-0.82, klima:-1.11, eu:-0.5, freiheit:0.47, leben:-2, digital:-0.5, wandel:-0.2, militaer:1.5}, s:{markt:0.5, offen:1.5, klima:0.5, eu:0.5, leben:2, digital:0.5, freiheit:0.5, wandel:0.6, militaer:0.8}},
+  bp:   {n:'Bayernpartei',   c:'#0d47a1', d:'Bayerische Interessenpartei, föderalistisch, christlich-sozial, mehr Eigenständigkeit für Bayern. 2025 weit unter 1 %.',
+        x:{markt:-0.96, offen:-0.62, klima:-1.74, eu:0.5, freiheit:0.23, leben:-1, digital:-0.5, wandel:-0.2, militaer:1.5}, s:{markt:0.5, offen:0.5, klima:0.5, eu:0.5, freiheit:0.5, leben:1, digital:0.5, wandel:0.6, militaer:0.8}},
+  mw:   {n:'Menschliche Welt', c:'#7cb342', d:'Sozial-utopisch mit esoterischer Note, für „das Wohl und Glücklichsein aller“. 2025 weit unter 1 %.',
+        x:{markt:-0.08, offen:0.44, klima:-0.31, eu:0.5, freiheit:0.97, leben:0.5, digital:0, wandel:0.6, militaer:-1.5}, s:{markt:0.8, offen:0.4, klima:0.5, eu:0.4, freiheit:0.4, leben:0.4, digital:0.4, wandel:0.6, militaer:0.8}},
+  sgp:  {n:'SGP',            c:'#ef5350', d:'Trotzkistisch (Sozialistische Gleichheitspartei), international-sozialistisch, für Weltrevolution. 2025 weit unter 1 %.',
+        x:{markt:1.64, offen:1.21, klima:1.22, eu:-0.5, freiheit:1.52, leben:0.5, digital:0.5, wandel:2, militaer:-2}, s:{markt:2, offen:1.5, klima:0.5, eu:0.5, freiheit:1, leben:0.5, digital:0.5, wandel:1.5, militaer:1}},
+  bueso:{n:'BüSo',           c:'#00695c', d:'Bürgerrechtsbewegung Solidarität: staatsgetriebene Wirtschaftsentwicklung, klar anti-EU, Kooperation mit China/Russland. 2025 weit unter 1 %.',
+        x:{markt:0.96, offen:0.55, klima:-1.74, eu:-2, freiheit:1.08, leben:0, digital:0.5, wandel:1.5, militaer:-2}, s:{markt:2, offen:0.5, klima:0.5, eu:2, digital:0.5, leben:0.5, freiheit:0.5, wandel:1.2, militaer:1}},
+  werte:{n:'WerteUnion',     c:'#37474f', d:'Rechts-konservativ, 2024 aus der CDU abgespalten. Kernthemen: traditionelle Werte, Migration strikt begrenzen. 2025 weit unter 1 %.',
+        x:{markt:-1.65, offen:-1.8, klima:-1.89, eu:-0.5, freiheit:1.06, leben:-2, digital:0, wandel:0.8, militaer:2}, s:{markt:0.5, offen:1.5, klima:0.5, eu:0.5, leben:2, freiheit:0.5, digital:0.5, wandel:1, militaer:0.8}}
+};
+var PK = ['cdu','spd','gru','fdp','lin','afd','bsw','volt','fw','tier','pir','partei','mlpd','buend','basis','tod','oedp','pdh','pdf','mera','ssw','verj','bc','bp','mw','sgp','bueso','werte'];
+var BIG7 = ['cdu','afd','spd','gru','lin','bsw','fdp'];
+/* Wählbarkeits-Klassen (Zweitstimmen-Ergebnis BTW 2025):
+   1 = im Bundestag oder knapp dran (real wählbare Option),
+   2 = etablierte Kleinparteien mit überregionaler Organisation,
+   3 = Ein-Themen-/Mikro-Parteien (unter ~0,3 %) – rechnerisch nah, real kaum wählbar. */
+var SIZE = {cdu:1, spd:1, gru:1, fdp:1, lin:1, afd:1, bsw:1, volt:2, fw:2, tier:2, pir:2, partei:2, mlpd:2, buend:2};
+
+var Q = [];
+function addQ(topic, q, opts, sect){ Q.push({topic:topic, q:q, opts:opts, sect:sect||'life'}); }
+function O(t, x, skip, h){ return {t:t, x:x||{}, skip:!!skip, h:h||''}; }
+
+/* ============ TEIL 1: Dein Leben & deine Positionen (30) ============
+   Szenario-Fragen aus dem echten Leben – ohne Parteien-Wortlaut, ohne
+   stumpfe Ja/Nein-Politik-Statements. Jede Antwort trägt eine kurze
+   Haltungs-Bezeichnung (h), die im Ergebnis als Beleg gezeigt wird. */
+addQ('Verkehr','Stell dir, du planst deinen Alltag als Erwachsener: Schule, Job, Sport. Was wäre dir für deine täglichen Wege am wichtigsten?',[
+  O('Bus & Bahn so zuverlässig und günstig, dass ich sie ständig nutzen will.',{klima:1.3, leben:0.5},'','ÖPNV-Vorrang'),
+  O('Beides: das Auto bleibt für manches – aber Bus und Bahn werden deutlich besser.',{klima:0.2, markt:0.1},'','ÖPNV plus Auto'),
+  O('Alles in kurzer Reichweite planen – und das Auto, wenn es wirklich nötig ist, ohne Verbote.',{klima:-0.9, markt:-0.4, freiheit:0.3},'','Auto ohne Verbote')
+]);
+addQ('Tempolimit','Autobahn bei Nacht, freie Bahn. Was denkst du übers Tempo?',[
+  O('Generelles Limit (z. B. 130) – sicherer, leiser, weniger Sprit.',{klima:0.8, freiheit:-0.6},'','Tempolimit 130'),
+  O('Limits nur dort, wo es wirklich Stau, Lärm oder Gefahr gibt.',{klima:-0.3},'','Limits nur lokal'),
+  O('Freie Fahrt, wo es geht – mein Auto, meine Entscheidung.',{klima:-0.8, freiheit:0.6},'','freie Fahrt')
+]);
+addQ('Klimaziel','Deutschland soll bis 2045 klimaneutral sein. Du denkst an dein späteres Leben – und daran, was Heizung, Flüge und Fleisch dann kosten.',[
+  O('Festhalten – auch wenn es teurer wird, sonst zahlt später jemand anderes drauf.',{klima:1.8, wandel:0.5},'','Klimaneutralität halten'),
+  O('Ziel halten, aber Tempo rausnehmen: Technik und Förderung statt Verbote.',{klima:0.8, markt:-0.3},'','Klimaziel, sanfteres Tempo'),
+  O('Kippen – erst Wirtschaft und Bezahlbarkeit, das Klima macht im Rest der Welt eh keinen Unterschied.',{klima:-1.6, wandel:0.3},'','Klimaziel kippen')
+]);
+addQ('Heizung','Deine Familie kauft ein altes Haus. Der Ölkessel läuft noch, eine neue Heizung kostet 30.000 Euro.',[
+  O('Der Staat muss den Umbau groß fördern – ohne Zuschuss geht das für Normalfamilien nicht.',{klima:1.2, markt:0.7},'','Umbau staatlich gefördert'),
+  O('Umbauen, wenn es sich rechnet – Pflichten ohne Geld sind Witz.',{klima:-0.4, markt:-0.4},'','kein Umbau-Zwang'),
+  O('Pflicht zum Umbau ja, aber Mieter und kleine Einkommen schützen.',{klima:1, markt:0.9},'','Umbaupflicht, sozial abgefedert')
+]);
+addQ('Ukraine & Krieg','Deutschland gibt der Ukraine Milliarden und Waffen. Russlands Angriffskrieg läuft weiter, die Energie ist teurer geworden. Deine Sicht?',[
+  O('Weiter unterstützen – ein Angriffskrieg darf sich nicht auszahlen, sonst ist der nächste dran.',{militaer:1.8},'','für Militärhilfe'),
+  O('Humanitär und finanziell ja – aber keine Waffen, die den Krieg verlängern.',{militaer:-0.5},'','Hilfe, aber ohne Waffen'),
+  O('Stoppen und verhandeln – Eskalation bringt alle in Gefahr.',{militaer:-1.5},'','Verhandlungslinie'),
+  O('Stoppen – das Geld gehört in unsere Schulen, Krankenhäuser und Renten.',{militaer:-2, markt:0.3},'','Geld umlenken statt Waffen')
+]);
+addQ('Wehrdienst','Debattiert wird: Wehrdienst für alle ab 18. Du wärst in dem Jahrgang.',[
+  O('Nein – niemand soll mich zu einem Dienst mit Waffe zwingen.',{freiheit:1.3, militaer:-0.4},'','kein Zwangsdienst'),
+  O('Nur wer will – Freiwillige sollten ordentlich bezahlt werden.',{militaer:0.3, markt:-0.3},'','Freiwilligkeit'),
+  O('Kurzer Wehrdienst für alle – gerecht verteilt und das Land braucht Verteidigung.',{militaer:1.2, freiheit:-0.7},'','Wehrdienst für alle')
+]);
+addQ('Asyl & Arbeit','Ein 17-Jähriger ohne Papiere lebt in deiner Stadt, sein Asylverfahren dauert zwei Jahre. Er will arbeiten.',[
+  O('Sofort arbeiten lassen – Selbstständigkeit statt Wartesaal und Taschengeld.',{offen:1.3, markt:0.3},'','sofortige Arbeitserlaubnis'),
+  O('Verfahren beschleunigen und dann sauber entscheiden – erst Recht, dann Arbeit.',{offen:-0.2},'','erst Verfahren'),
+  O('Konsequent zurückweisen und zurückführen – erst Ordnung an den Grenzen.',{offen:-1.6, wandel:0.3},'','Grenzen zu, Rückführungen')
+]);
+addQ('Fachkräfte','Deine Oma braucht Pflege, in der Klinik fehlen Hände. Woher sollen die Leute kommen?',[
+  O('Aus dem Ausland anwerben und Visa schneller machen – wo es gerade dringend ist.',{offen:1.2},'','Anwerbung erleichtern'),
+  O('Erst eigene Arbeitslose und Schulabgänger ausbilden – die Potenziale hier sind nicht ausgeschöpft.',{offen:-0.5, markt:0.5},'','erst eigene Leute'),
+  O('Löhne und Arbeitsbedingungen so heben, dass der Job wieder attraktiv wird – Anwerbung löst das Problem nicht.',{markt:1, offen:-0.3},'','Löhne statt Anwerbung')
+]);
+addQ('Pässe','Dein Freund wurde hier geboren, seine Familie kommt aus der Türkei. Er möchte beide Pässe haben.',[
+  O('Klar – man kann zu zwei Ländern und Kulturen gehören.',{offen:1.1},'','doppelte Staatsbürgerschaft ja'),
+  O('Nein – Zugehörigkeit braucht eine klare Entscheidung.',{offen:-1.1},'','nur ein Pass'),
+  O('Von Fall zu Fall – solange die Integration im Alltag stimmt.',{offen:-0.3},'','Fall für Fall')
+]);
+addQ('Überwachung','Deine Schule prüft: Kameras auf dem Schulhof und eine App, die Schülerstandorte zeigt.',[
+  O('Dagegen – Schule ist kein Knast, Vertrauen schlägt Überwachung.',{freiheit:1.5},'','keine Überwachung'),
+  O('Dafür – wo Gefahr ist, gehört Technik hin, die schützt.',{freiheit:-1.4, digital:0.3},'','Kameras gegen Gefahr'),
+  O('Nur mit klaren Regeln: Fristen, Kontrollen, Löschpflicht.',{freiheit:0.4},'','Überwachung nur unter Auflagen')
+]);
+addQ('Bürgerentscheid','Deine Stadt streitet: Skatepark oder Straße saniert? Ein Bürgerentscheid läuft.',[
+  O('Die Leute vor Ort entscheiden direkt – das ist echte Demokratie.',{freiheit:1.2, wandel:0.3},'','Volksentscheid'),
+  O('Die gewählten Ratsleute – dafür sind sie da, Bürgerentscheide sind zu langsam.',{freiheit:-0.8},'','Rat entscheidet'),
+  O('Beides: Der Rat macht einen Vorschlag, die Bürger haben das letzte Wort.',{freiheit:0.3},'','Mix aus beidem')
+]);
+addQ('Miete','Die Wohnung deiner Schwester wird neu vermietet: +40 % Miete. Sie verdient Ausbildungsgehalt.',[
+  O('Der Staat soll selbst bauen: viele Sozialwohnungen, günstige Mieten.',{markt:1.4},'','Sozialwohnungen vom Staat'),
+  O('Mietpreisbremse UND mehr Neubau zusammen – beides braucht die Stadt.',{markt:0.5, leben:0.2},'','Bremse plus Neubau'),
+  O('Mehr bauen statt regeln – nur Angebot senkt die Preise wirklich.',{markt:-0.4},'','Bauen statt Bremse')
+]);
+addQ('Arbeitszeit','Dein erster Vollzeit-Job: Wie viele Stunden pro Woche sollen für gleiches Geld gelten?',[
+  O('35 Stunden – mehr Leben, gleiche Bezahlung, für alle gesetzlich.',{markt:1.2, leben:0.4},'','35-Stunden-Woche'),
+  O('Das entscheidet die Branche, nicht der Staat.',{markt:-0.4},'','Arbeitszeit frei verhandelbar'),
+  O('Ich will selbst wählen: weniger Stunden für weniger Gehalt.',{markt:0.2, leben:0.6},'','individuelle Arbeitszeit')
+]);
+addQ('Bürgergeld','Dein Nachbar lebt vom Bürgergeld und lehnt wiederholt Stellenangebote ab.',[
+  O('Streichen! Wer arbeiten kann und nicht will, bekommt zu viel von denen, die arbeiten gehen.',{markt:-1.3, freiheit:-0.2},'','Sanktionen beim Bürgergeld'),
+  O('Härtere Mitwirkung ja – aber Hart-strafen macht arm und krank, das löst nichts.',{markt:0.2},'','Mitwirkung, aber keine Hart-strafen'),
+  O('Lassen – Armut ist Stress genug, Kürzungen machen alles schlimmer.',{markt:1.2},'','Bürgergeld ohne Kürzung')
+]);
+addQ('Großverdiener','Ein Konzernchef verdient 200-mal so viel wie die Reinigungskraft im Gebäude.',[
+  O('Spitzensteuersatz und Vermögenssteuer rauf – so viel Ungleichheit ist nicht okay.',{markt:1.5},'','Reiche stärker besteuern'),
+  O('So lassen – Leistung soll sich lohnen, aber die allergrößten Vermögen anschauen.',{markt:-0.4},'','weitgehend lassen'),
+  O('Nur die ganz großen Vermögen angehen, nicht das normale Gehalt.',{markt:0.7},'','Vermögenssteuer')
+]);
+addQ('Europa','Du überlegst ein Auslandsjahr in Europa. Beim Gedanken an die EU …',[
+  O('Wir sollten mehr gemeinsam entscheiden – ein starkes Europa schützt uns.',{eu:1.5},'','mehr Europa'),
+  O('EU lite: zusammen bei Handel und Klima, sonst jedes Land selbst.',{eu:-0.4},'','EU lite'),
+  O('Jedes Land entscheidet selbst, die EU nur für Handel und Wirtschaft.',{eu:-1.5},'','EU zurückfahren')
+]);
+addQ('Made in China','Dein nächstes Handy oder E-Auto: Das China-Modell ist 30 % günstiger als das Europa-Modell.',[
+  O('Preis zählt – ich bin kein Handelspolitiker.',{markt:-0.4},'','Preis vor Herkunft'),
+  O('Europa soll die eigene Industrie mit Zöllen schützen – sonst wandert alles ab.',{eu:0.6, markt:0.7},'','Zölle gegen China'),
+  O('Fair produziert und langlebig, auch wenn es teurer ist.',{klima:0.8, markt:0.6},'','fair & langlebig')
+]);
+addQ('Tradition','Im Ehebuch des Standesamts steht seit 1949: „Verantwortung vor Gott und den Menschen“.',[
+  O('Bleibt so – das gehört zu unserem Land und seiner Geschichte.',{leben:-1.2},'','Formulierung bleibt'),
+  O('Raus – der Staat muss religiös neutral sein.',{leben:1.2},'','religiös neutral'),
+  O('Ehrlich: egal, Hauptsache mein Alltag funktioniert.',{leben:-0.2},'','gleichgültig')
+]);
+addQ('Schule steuern','Wer soll über deine Schule entscheiden – Lehrpläne, Schulformen, Abschlüsse?',[
+  O('Der Bund – dann gelten gleiche Chancen in ganz Deutschland.',{leben:0.5, markt:0.3},'','Bund steuert Schule'),
+  O('Land und Schule vor Ort – die kennen den Alltag und können flexibel reagieren.',{leben:-0.4, freiheit:0.4},'','Länder-Kompetenz'),
+  O('Die Schulgemeinde selbst: Schüler, Eltern und Lehrer entscheiden mit.',{freiheit:1, wandel:0.3},'','Schule entscheidet selbst')
+]);
+addQ('Big Tech','Dein Leben läuft über Apps von großen US-Plattformen. Soll der Staat eingreifen?',[
+  O('Ja – Europa soll die Plattformen regulieren: Datenschutz, Fairness, Kinder­schutz.',{eu:0.9, digital:0.8},'','EU reguliert Big Tech'),
+  O('Nur dort regulieren, wo es wirklich schadet – sonst Freiraum für Innovation.',{digital:0.7},'','mehrheitlich Freiraum'),
+  O('Ich wünsche mir mehr Analoges – weniger Bildschirm, weniger Technik im Alltag.',{digital:-1.2, leben:-0.3},'','mehr analog')
+]);
+addQ('Künstliche Intelligenz','KI verändert Ausbildung und Berufe, die du anpeilst. Was sollte passieren?',[
+  O('Massiv in Forschung, Schulen und KI-Unternehmen investieren.',{digital:1.5, markt:0.3},'','KI-Vorwärtsstrategie'),
+  O('Erst Regeln: Urheberrechte, Transparenz, Kontrolle der Systeme.',{freiheit:0.5},'','KI-Regeln zuerst'),
+  O('Der Markt entscheidet, was sich durchsetzt – der Staat ist zu langsam.',{markt:-0.8, digital:0.8},'','Markt-Entscheid')
+]);
+addQ('Social Media','Es debattiert: Social Media erst ab 16 – accounts sperren, Altersnachweis nötig.',[
+  O('Ja – Schutz vor Algorithmen, Druck und Sucht ist wichtiger als freier Zugang.',{freiheit:-0.5, leben:0.3},'','Social Media ab 16'),
+  O('Das entscheiden Eltern und Schule, nicht der Staat.',{freiheit:0.2},'','Eltern- und Schulsache'),
+  O('Nein – Selbstbestimmung und Aufklärung statt Verbot.',{freiheit:1.1},'','kein Verbot')
+]);
+addQ('Essen & Klima','In Kantinen und Mensen sollen die Preise die echten Klimakosten zeigen: Fleisch teurer, Gemüse günstiger.',[
+  O('Ja – Preise dürfen und müssen lenken.',{klima:1, markt:0.7},'','Klimapreise im Essen'),
+  O('Nein – jeder isst, was er will, sonst wird es bevormundend.',{klima:-0.4, freiheit:0.3},'','Essen bleibt frei'),
+  O('Umgekehrt: Gemüse subventionieren, Fleisch aber nicht teurer machen.',{klima:0.5, markt:0.6},'','Gemüse gefördert')
+]);
+addQ('Krankenkasse','Brille, Zahnspange, Therapie: Wie soll das Gesundheitswesen organisiert sein?',[
+  O('Eine gesetzliche Kasse für alle – solidargemeinschaft, auch Reiche zahlen rein.',{markt:1.4},'','Bürgerversicherung'),
+  O('Beides weiter anbieten – Wahl behalten, aber faire Mindeststandards.',{markt:-0.5},'','Wahl mit Standards'),
+  O('Grundversorgung für alle per Kasse, Extras privat dazu wählbar.',{markt:0.6},'','Grundversorgung + Extras')
+]);
+addQ('Rente','Deine Oma lebt gut von ihrer Rente. Um 2060 bist du dran.',[
+  O('Nach 40 Beitragsjahren ohne Abzüge raus – wer lange zahlt, soll früh frei sein.',{markt:1},'','Rente nach 40 Jahren'),
+  O('Länger arbeiten müssen – sonst bricht die Rentenkasse zusammen.',{markt:-0.5},'','später in Rente'),
+  O('Mehr private Vorsorge mit staatlichem Zuschuss – die gesetzliche allein trägt nicht mehr.',{markt:-1, wandel:0.2},'','private Vorsorge mit Zuschuss')
+]);
+addQ('Deutschland 2036','Wenn du an Deutschland in 10 Jahren denkst – was wäre dir lieber?',[
+  O('Vieles muss anders werden: anderer Kurs in Wirtschaft, Klima, Zusammenhalt.',{wandel:1.3},'','fundamentaler Wandel'),
+  O('Weiter so, behutsam verbessern – Umbrüche kosten mehr als sie bringen.',{wandel:-0.4},'','Stabilität'),
+  O('Ehrlich gesagt plane ich mein Leben – Politik ist dabei Hintergrundrauschen.',{wandel:0},'','Politik gleichgültig')
+]);
+addQ('Protest','Ein Thema brennt dir richtig unter den Nägeln. Was passiert wirklich?',[
+  O('Ich gehe auf die Straße, demonstrieren mit Leuten, die dasselbe wollen.',{freiheit:0.8, wandel:0.4},'','demonstriert'),
+  O('Online laut sein – Post, teilen, mitdiskutieren. Offline eher nicht.',{freiheit:0.3, digital:0.3},'','digitaler Protest'),
+  O('Nichts – Protest ändert an den Entscheidungen eh nichts.',{freiheit:-0.4, wandel:-0.3},'','Protest sinnlos')
+]);
+addQ('Massentierhaltung','In der Doku siehst du Massentierhaltung – billiges Fleisch für den Discounter.',[
+  O('Hartere Gesetze und ehrliche Preise – die Kosten dürfen nicht auf Tiere und Umwelt abgewälzt werden.',{klima:0.9, markt:0.8},'','Gesetze gegen Massentierhaltung'),
+  O('Der Markt entscheidet – wer es besser will, zahlt selbst.',{markt:-0.4},'','freier Markt'),
+  O('Die schlimmsten Praktiken verbieten – da reicht keine Preislenkung.',{klima:1.3, freiheit:-0.5},'','Verbote')
+]);
+addQ('Pflichtjahr','Vorschlag: Nach der Schule ein Pflichtjahr für alle – Pflege, Umwelt, Feuerwehr, Soziales.',[
+  O('Ja – eine gemeinsame Pflicht schafft Zusammenhalt und hilft dort, wo Menschen fehlen.',{freiheit:-1, leben:0.3, wandel:0.2},'','Pflichtjahr ja'),
+  O('Nein – Zwangsdienst passt nicht, Ausbildung und eigene Pläne zuerst.',{freiheit:1},'','kein Pflichtjahr'),
+  O('Freiwillig mit ordentlichem Taschengeld – dann kommen auch viele.',{freiheit:0.3, markt:0.3},'','freiwilliger Dienst')
+]);
+addQ('Dein Umfeld','Dein Viertel verändert sich: neue Nachbarn, neue Cafés, andere Sprachen in der Bahn.',[
+  O('Bereicherung – genau so stelle ich mir Stadt und Zukunft vor.',{offen:1.4, leben:0.8},'','Wandel als Bereicherung'),
+  O('Beides: Neugier auf das Neue und ein bisschen Wehmut.',{offen:0.2, leben:0},'','gemischt'),
+  O('Ich vermisse, wie es war – das alles ändert sich zu schnell.',{offen:-1.3, leben:-0.8},'','Verlust der Vertrautheit')
+]);
+
+/* ---- Teil 2: Nichtwähler-Skala ----
+   Vektoren: die Zahl = Nichtwähler-Punkte der Antwort (0–3, umgekehrte Items spiegeln).
+   Dim 'protest' wirkt gegen Nichtwahl, Dim 'enttaeuscht' ist ein Kipp-Faktor,
+   der erst in Kombination mit Resignation zur Nichtwahl beiträgt. */
+var S = [
+  {q:'Politik interessiert mich wenig – ich könnte kaum sagen, was gerade im Bundestag diskutiert wird.', dim:'interesse', v:[3,2,1,0], why:'Geringes politisches Interesse ist laut Wahlforschung der stärkste Einzelfaktor für Nichtwahl.'},
+  {q:'Vor Wahlen informiere ich mich: Programme, Plakate, Kandidaten oder Nachrichten.', dim:'interesse', v:[0,1,2,3], why:'Wer sich informiert, wählt deutlich häufiger – Inaktivität ist der gegenteilige Faktor.'},
+  {q:'Es bringt nichts zu wählen – egal wer regiert, für Leute wie mich ändert sich nichts.', dim:'wirksamkeit', v:[3,2,1,0], why:'„Es ändert sich doch nichts“ ist das zentrale Merkmal resignierter Nichtwähler.'},
+  {q:'Die Parteien kümmern sich vor allem um andere – Unternehmen, Investoren, Zugewanderte – nicht um Leute wie mich.', dim:'vertrauen', v:[3,2,1,0], why:'Nicht vertreten zu fühlen (Repräsentations-Defizit) trennt Nichtwähler von Wählern am stärksten.'},
+  {q:'Den meisten Politikern vertraue ich nicht: Sie versprechen im Wahlkampf viel und halten danach wenig.', dim:'vertrauen', v:[3,2,1,0], why:'Misstrauen gegen die Politiker-Kaste ist der Kern der „entfremdeten“ Nichtwähler.'},
+  {q:'Es gibt mindestens eine Partei, die mich vertritt – ich würde sie als „meine Partei“ bezeichnen.', dim:'vertrauen', v:[0,1,2,3], why:'Keine Parteibindung zu haben verdoppelt bis verdreifacht statistisch die Wahrscheinlichkeit, nicht zu wählen.'},
+  {q:'Wählen ist eine Bürgerpflicht – man sollte es machen, egal wen man wählt.', dim:'pflicht', v:[0,1,2,3], why:'Wer Wählen als Pflicht sieht, geht fast immer hin. Ohne dieses Gefühl sinkt die Beteiligung stark.'},
+  {q:'Wenn wählen aufwändig ist (Briefwahl beantragen, Wahllokal finden, Anmeldung), lasse ich es lieber ganz.', dim:'praktisch', v:[3,2,1,0], why:'Organisatorische Hürden sind der Hauptgrund für „situative“ Nichtwähler.'},
+  {q:'Ein einzelner Stimmzettel macht ohnehin keinen Unterschied.', dim:'wirksamkeit', v:[3,2,1,0], why:'Geringes Wirksamkeitsgefühl („meine Stimme zählt nicht“) korreliert klar mit Nichtwahl.'},
+  {q:'Mit dem, was die Politik in den letzten Jahren gemacht hat, bin ich ziemlich unzufrieden.', dim:'enttaeuscht', v:[3,2,1,0], why:'Unzufriedenheit ist ein Kipp-Faktor: Sie kann zur Protestwahl treiben – oder, zusammen mit Resignation, zur Enthaltung. Alleine macht sie kaum einen zum Nichtwähler.'},
+  {q:'Wenn mich die Politik richtig ärgert, gehe ich wählen und kreuze bewusst protestierend an.', dim:'protest', v:[3,2,1,0], why:'Enttäuschte mit intaktem Wirksamkeitsgefühl wählen protestierend statt zuhause zu bleiben – die Forschung nennt das Dissatisfied Democrats.'},
+  {q:'In deinem Umfeld (Familie, Freunde) wählen die meisten bei Wahlen mit.', dim:'sozial', v:[0,1,2,3], why:'Das Umfeld ist einer der stärksten Prädiktoren: Wählen ist eine Gewohnheit, die man übernimmt – und verlernt.'},
+  {q:'Du würdest anders wählen (oder gar nicht) als die meisten in deinem Umfeld.', dim:'sozial', v:[1,1,0,0], why:'Wer außerhalb der Norm seines Umfelds steht, hat weniger Rückenwind – das kann mobilisieren oder zermürben.'},
+  {q:'Mit Familie oder Freunden rede ich (fast) nie über Politik.', dim:'interesse', v:[3,2,1,0], why:'Wer nie über Politik spricht, hat weniger Anlass, sich zu informieren – und geht seltener wählen. Gesprächskultur ist ein unterschätzter Faktor.'}
+];
+var STOER = [
+  {t:'Sie versprechen im Wahlkampf etwas und machen dann das Gegenteil.', nv:1},
+  {t:'Sie leben in einer Blase – das normale Leben der meisten Menschen kennen sie nicht.', nv:1},
+  {t:'Sie streiten sich nur, statt Probleme zu lösen.', nv:1},
+  {t:'Die Unterschiede zwischen den Parteien sind zu klein – egal wer regiert, es bleibt gleich.', nv:1},
+  {t:'Die Partei, die mich am besten vertreten würde, hat keine Chance zu regieren – meine Stimme wäre „verschenkt“.', nv:1},
+  {t:'Ich weiß gar nicht, welche Partei wofür steht.', nv:1},
+  {t:'Sie kümmern sich nur um Konzerne und Reiche.', nv:1},
+  {t:'Eigentlich stört mich nichts – Politik läuft für meine Verhältnisse ganz ok.', nv:-1}
+];
+var SELF = [
+  {t:'Ja, sicher.', nv:0},
+  {t:'Wahrscheinlich ja.', nv:1},
+  {t:'Wahrscheinlich nicht.', nv:4},
+  {t:'Nein, sicher nicht.', nv:6},
+  {t:'Ich darf noch nicht wählen (unter 18).', nv:0, note:true}
+];
+
+/* ---- Typen ---- */
+var DIMS = {
+  interesse:{n:'Desinteresse', txt:'Politik spielt in deinem Alltag kaum eine Rolle – auch im Gespräch mit Familie und Freunden. Die „uninteressierten“ Nichtwähler sind die größte Gruppe, besonders unter Menschen unter 30. Sie sind nicht gegen Politik, sie skippen sie wie Werbung.'},
+  vertrauen:{n:'Entfremdung', txt:'Du misstraust den Parteien und fühlst dich nicht vertreten. Laut Wahlforschung ist genau das die Gruppe, die am konsequentesten zuhause bleibt – selbst wenn sie politisch klare Meinungen hat. Entfremdete Nichtwähler sind die wachsende Gruppe.'},
+  wirksamkeit:{n:'Resignation', txt:'Du glaubst, dass Wählen nichts verändert. „Resignierte“ Nichtwähler fühlen sich machtlos – obwohl sie oft sehr konkrete Beschwerden haben. Fatal: Zuhausebleiben verändert genau die Politik, über die sie sich ärgern.'},
+  pflicht:{n:'Pflichtmüdigkeit', txt:'Dir fehlt das Gefühl, wählen MÜSSEN zu müssen. Für viele unter 30 ist Wählen eine Option unter vielen, kein Bürger-Dienst. Genau dieser Wertewandel ist einer der wichtigsten Gründe sinkender Beteiligung.'},
+  praktisch:{n:'Situativer Typ', txt:'Es scheitert bei dir eher am Aufwand als an der Überzeugung. „Gelegenheits-Nichtwähler“ verpassen die Wahl wegen Briefwahl-Anträgen, Umzügen, Alltagsstress – ihre politische Meinung ist oft ganz klar.'},
+  sozial:{n:'Soziales Umfeld', txt:'Wählen hängt stark am Umfeld: Wer in einer Familie oder Freundesgruppe lebt, die (fast) nicht wählt, lässt statistisch viel häufiger weg. Wählen ist eine Gewohnheit, die man übernimmt – und verlernt. Umgekehrt kann eine einzige wählende Person im Haushalt die ganze Familie mobilisieren.'},
+  enttaeuscht:{n:'Enttäuschung (Kipp-Faktor)', txt:'Enttäuschung allein macht selten einen Nichtwähler: Unzufriedene mit intaktem Wirksamkeitsgefühl wählen protestierend. Erst die Kombination aus Enttäuschung und Resignation („es bringt doch nichts“) treibt Menschen dauerhaft von der Wahl weg.'},
+  protest:{n:'Protest-Potenzial', txt:'Du würdest wählen, um zu protestieren. Genau das macht dich nach der Forschung zu einem Wahlgänger – enttäuscht heißt nicht zwangsläufig zuhause bleiben.'}
+};
+
+/* ---- Fakten zur Wahlenthaltung ---- */
+var FACTS = [
+  {b:'82,5 % – Rekord, und trotzdem…', t:'Bei der Bundestagswahl 2025 lag die Beteiligung so hoch wie nie seit der Wiedervereinigung (1990: 77,6 %). Wahlenthaltung ist also kein Naturgesetz: Politische Aufregung mobilisiert. Trotzdem blieben rund 10 Millionen Wahlberechtigte zuhause.'},
+  {b:'2021: Nichtwähler stärkste „Partei“', t:'Bei der Wahl 2021 wählten nur 76,6 %. Rund 14,3 Millionen Menschen blieben zuhause – mehr als die SPD Stimmen bekam (ca. 12,1 Millionen). Die Nichtwähler wären die stärkste Kraft des Landes gewesen. Diese Rechnung ist der klassische Aufhänger zu Nichtwählern.'},
+  {b:'2017: Allzeit-Tief', t:'Mit 76,2 % war die Bundestagswahl 2017 die mit der niedrigsten Beteiligung überhaupt seit Gründung der Bundesrepublik 1949. Seither schwankt die Beteiligung stark – sie hängt eng damit zusammen, wie spannend und bedrohlich die Wahl erscheint.'},
+  {b:'Was Nichtwahl vorhersagt', t:'Die stärksten Prädiktoren laut Wahlforschung: geringes politisches Interesse, keine Bindung an eine Partei, geringes Vertrauen in Institutionen und das Gefühl, dass Politik „ohne mich passiert“. Alter, Einkommen und Bildung hängen damit zusammen – sie sind aber nicht die eigentliche Ursache, sondern wirken über genau diese Haltungen.'},
+  {b:'Typen von Nichtwählern (vereinfacht)', t:'Die Forschung unterscheidet grob: Entfremdete (Misstrauen gegen Parteien), Resignierte („bringt doch nichts“), Uninteressierte, Situative (Aufwand, Bequemlichkeit) und Enttäuschte. Wer zu welcher Gruppe gehört, entscheidet darüber, ob sie wieder zu gewinnen sind – Situative brauchen nur Briefwahl-Werbung, Entfremdete brauchen Vertrauen.'},
+  {b:'Nichtwähler sind kein fester Block', t:'Wer nicht wählt, wechselt: Zur Europawahl 2024 blieben viele junge Menschen zuhause, bei der Bundestagswahl 2025 stieg die Beteiligung der unter 30-Jährigen deutlich. Parteien kämpfen aktiv um Nichtwähler – und 2025 gewann die AfD überdurchschnittlich viele Stimmen von früheren Nichtwählern (laut Wählerwanderungs-Analysen).'},
+  {b:'Diskussion: Wahlpflicht', t:'In Ländern mit Wahlpflicht (z. B. Belgien) liegt die Beteiligung meist deutlich höher. In Deutschland wird Wahlpflicht immer wieder diskutiert (u. a. von SPD-Politikern), von Union und FDP aber abgelehnt – Argument: Wählen ist eine Freiheit, zu der man auch das Wegbleiben zählen muss.'},
+  {b:'Enttäuschung ≠ Nichtwahl', t:'Wichtig für die Einordnung: Menschen, die mit der Politik unzufrieden sind, haben NICHT automatisch ein hohes Nichtwahl-Risiko. Die Forschung zeigt: Wer sauer ist, aber glaubt, dass Wählen etwas bewirken kann, wählt häufig protestierend („Dissatisfied Democrats“). Erst Unzufriedenheit PLUS das Gefühl „es bringt doch nichts“ führt typischerweise zur Nichtwahl – und genau diese Kombination ist die gefährlichste.'}
+];
+
+/* ============ LOGIK ============ */
+var LIK = ['trifft zu','eher zu','eher nicht','trifft nicht zu'];
+var ITEMS = [];
+for (var qi=0; qi<Q.length; qi++) ITEMS.push({type:'mc', ref:qi});
+for (var si=0; si<S.length; si++) ITEMS.push({type:'lik', ref:si});
+ITEMS.push({type:'multi'});
+ITEMS.push({type:'self'});
+var TOTAL = ITEMS.length;
+var LIK_START = Q.length;
+
+var st = {i:0, ans:[], stSel:[], done:false};
+for (var z=0; z<TOTAL; z++) st.ans.push(null);
+
+var $ = function(id){ return document.getElementById(id); };
+function nav(id){
+  ['v-start','v-q','v-result','v-stats','v-facts'].forEach(function(v){ $(v).hidden = (v!==id); });
+  window.scrollTo(0,0);
+}
+function resetAll(){
+  st.i = 0; st.stSel = []; st.done = false;
+  st.ans = [];
+  for (var z2=0; z2<TOTAL; z2++) st.ans.push(null);
+}
+
+/* ---------- Rendering der Fragen ---------- */
+function render(){
+  var it = ITEMS[st.i];
+  var fill = Math.round(st.i/TOTAL*100);
+  $('pfill').style.width = fill+'%';
+  $('ptext').textContent = 'Frage '+(st.i+1)+' von '+TOTAL;
+  $('ptopic').textContent = it.type==='mc' ? Q[it.ref].topic
+                          : (it.type==='lik' ? 'Deine Haltung zur Wahl' : 'Abschluss');
+  var b = $('q-body'), html = '';
+  $('btn-next').hidden = true;
+  $('btn-skip').hidden = (it.type==='multi' || it.type==='self');
+  $('btn-back').hidden = (st.i===0);
+
+  if (it.type==='mc'){
+    var qd = Q[it.ref];
+    if (st.i===0) html += '<div class="reveal" style="margin-top:0"><b>Teil 1 – Dein Leben &amp; deine Positionen:</b> 30 Szenarien aus dem echten Leben – Schule, Geld, Wohnen, Krieg und Frieden, Stadt, Handy. Es gibt kein richtig und falsch. Was du wählst, zeigt, wo du stehst.</div>';
+    html += '<span class="pill">'+qd.topic+'</span>';
+    html += '<h2>'+qd.q+'</h2>';
+    qd.opts.forEach(function(o, oi){
+      html += '<button class="opt'+(st.ans[st.i]===oi?' sel':'')+'" data-oi="'+oi+'">'+o.t+'</button>';
+    });
+  } else if (it.type==='lik'){
+    if (st.i===LIK_START) html += '<div class="reveal" style="margin-top:0"><b>Teil 2 von 2:</b> Fragen zu deiner Haltung gegenüber Politik, Wählen und deinem Umfeld. Kein richtig und falsch.</div>';
+    html += '<span class="pill" style="margin-top:10px">Deine Haltung</span>';
+    html += '<h2>'+S[it.ref].q+'</h2>';
+    html += '<div class="likert">';
+    LIK.forEach(function(l, li){
+      html += '<button class="opt'+(st.ans[st.i]===li?' sel':'')+'" data-oi="'+li+'">'+l+'</button>';
+    });
+    html += '</div>';
+  } else if (it.type==='multi'){
+    html += '<span class="pill">Mehrfachauswahl</span>';
+    html += '<h2>Was stört dich an den Parteien und der Politik am meisten?</h2>';
+    html += '<p class="small mut">Alles Anklicken, was zutrifft (mindestens eines) – danach erscheint „Weiter“.</p>';
+    STOER.forEach(function(m, mi){
+      var sel = st.stSel.indexOf(mi)>=0;
+      html += '<button class="chk'+(sel?' sel':'')+'" data-mi="'+mi+'"><input type="checkbox"'+(sel?' checked':'')+' tabindex="-1"><span>'+m.t+'</span></button>';
+    });
+    $('btn-next').hidden = (st.stSel.length===0);
+  } else if (it.type==='self'){
+    html += '<span class="pill">Die letzte Frage</span>';
+    html += '<h2>Würdest du bei der nächsten Bundestagswahl wählen?</h2>';
+    html += '<p class="small mut">Ehrlich antworten – die Selbstauskunft ist ein wichtiger Teil der Prognose.</p>';
+    SELF.forEach(function(o, oi){
+      html += '<button class="opt'+(st.ans[st.i]===oi?' sel':'')+'" data-oi="'+oi+'">'+o.t+'</button>';
+    });
+  }
+  b.innerHTML = html;
+
+  b.querySelectorAll('.opt').forEach(function(el){
+    el.addEventListener('click', function(){
+      b.querySelectorAll('.opt').forEach(function(e){ e.classList.remove('sel'); });
+      el.classList.add('sel');
+      st.ans[st.i] = parseInt(el.getAttribute('data-oi'),10);
+      $('btn-next').hidden = false;
+    });
+  });
+  b.querySelectorAll('.chk').forEach(function(el){
+    el.addEventListener('click', function(ev){
+      ev.preventDefault();
+      var mi = parseInt(el.getAttribute('data-mi'),10);
+      var k = st.stSel.indexOf(mi);
+      if (k>=0){ st.stSel.splice(k,1); el.classList.remove('sel'); el.querySelector('input').checked=false; }
+      else { st.stSel.push(mi); el.classList.add('sel'); el.querySelector('input').checked=true; }
+      $('btn-next').hidden = (st.stSel.length===0);
+    });
+  });
+}
+
+/* ---------- Navigation ---------- */
+function nextItem(){
+  var it = ITEMS[st.i];
+  if (it.type==='multi' && st.stSel.length===0) { alert('Bitte mindestens eine Antwort anklicken.'); return; }
+  if (it.type!=='multi' && it.type!=='self' && st.ans[st.i]===null) { alert('Bitte eine Antwort anklicken oder überspringen.'); return; }
+  if (st.i < TOTAL-1){ st.i++; render(); }
+  else { finish(); }
+}
+$('btn-next').addEventListener('click', nextItem);
+$('btn-skip').addEventListener('click', function(){ st.ans[st.i]=null; if (st.i<TOTAL-1){ st.i++; render(); } else finish(); });
+$('btn-back').addEventListener('click', function(){ if (st.i>0){ st.i--; render(); } else nav('v-start'); });
+
+function finish(){
+  st.done = true;
+  var r = compute();
+  saveRun(r);
+  renderResult(r);
+  nav('v-result');
+}
+
+/* ---------- Auswertung ---------- */
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function gauss(d, sig){ return Math.exp(-(d*d)/(sig*sig)); }
+
+function compute(){
+  /* 1) Nichtwähler-Punkte (Teil 2) – zuerst, weil Unzufriedenheit das Wandel-Profil mitbestimmt */
+  var pts = {}, mx = {};
+  Object.keys(DIMS).forEach(function(a){ pts[a]=0; mx[a]=0; });
+  S.forEach(function(s, si){
+    var v = (st.ans[LIK_START+si]===null) ? null : s.v[st.ans[LIK_START+si]];
+    if (v===null) return;
+    pts[s.dim] += v;
+    mx[s.dim] += Math.max.apply(null, s.v);
+  });
+  var stoerPts = 0, stoerMax = 0;
+  st.stSel.forEach(function(mi){
+    if (STOER[mi].nv>0) stoerMax += STOER[mi].nv;
+    stoerPts += STOER[mi].nv;
+  });
+  stoerPts *= 0.5; stoerMax *= 0.5;
+  var selfIdx = st.ans[TOTAL-1];
+  var selfNv = selfIdx===null ? 1 : SELF[selfIdx].nv;
+  var selfMax = 0;
+  SELF.forEach(function(o){ if (o.nv>selfMax) selfMax=o.nv; });
+  var enttaeuschtPts = pts.enttaeuscht;
+  var protestPts = pts.protest;
+
+  /* 2) Achsenprofil aus den Lebensszenarien (Teil 1) – nur geäußerte Positionen zählen */
+  var user = {}, touched = {}, cnt = {}, ev = {};
+  Object.keys(AXES).forEach(function(a){ user[a]=0; touched[a]=0; cnt[a]=0; ev[a]=[]; });
+  var engagement = 0;
+  for (var i=0; i<LIK_START; i++){
+    if (st.ans[i]===null) continue;
+    var o = Q[ITEMS[i].ref].opts[st.ans[i]];
+    if (o.skip) continue;
+    var strong = false;
+    Object.keys(o.x).forEach(function(a){
+      /* Starke Haltungen wiegen mehr als milde – eine klare Absage (|load|=2)
+         wird nicht durch mildere Antworten auf derselben Achse halbiert. */
+      var w = 0.4 + Math.abs(o.x[a]);
+      user[a] += o.x[a]*w; touched[a] += w; cnt[a]++;
+      if (Math.abs(o.x[a])>=0.5 && o.h){ ev[a].push(o.h); strong = true; }
+    });
+    if (strong) engagement++;
+  }
+  Object.keys(AXES).forEach(function(a){
+    if (cnt[a]>0){
+      user[a] = clamp(user[a]/touched[a]*1.15, -2, 2);  /* 1.15 = Kalibrierung gegen Partei-Skala */
+      ev[a] = ev[a].slice(0,2);
+    }
+  });
+  /* Wandel: Unzufriedenheit aus Teil 2 + Wandel-Antworten aus Teil 1 mischen */
+  var seed = -0.3 + enttaeuschtPts*0.4;
+  if (cnt.wandel>0){ user.wandel = clamp((seed*1.5 + user.wandel*touched.wandel)/(1.5+touched.wandel), -2, 2); }
+  else { user.wandel = clamp(seed, -2, 2); cnt.wandel = enttaeuschtPts>0 ? 1 : 0; }
+
+  /* 3) Match: nur Achsen, auf denen du Position bezogen hast – keine Verwässerung.
+     Reichweite-Faktor: Parteien mit dünnem Programm (kaum Positionen/Gewichte)
+     können dein nächster Treffer kaum sein. Konflikt-Abwertung: eine Partei,
+     die auf einer Achse diametral gegen deine klar geäußerte Haltung steht,
+     wird zusätzlich abgewertet. */
+  var res = [];
+  PK.forEach(function(p){
+    var num = 0, den = 0, veto = 0, diffs = {};
+    Object.keys(AXES).forEach(function(a){
+      var conf = cnt[a]>=3 ? 1 : (cnt[a]===2 ? 0.84 : (cnt[a]===1 ? 0.67 : 0));
+      if (conf===0) return;
+      var sal = PARTIES[p].s[a]||0;
+      if (sal<=0) return;
+      var eff = sal*conf;
+      var d = Math.abs(user[a] - PARTIES[p].x[a]);
+      diffs[a] = d;
+      if (Math.abs(user[a])>=1.3 && d>=2.5) veto++;
+      num += eff*gauss(d, 0.95); den += eff;
+    });
+    var cov = 0;
+    Object.keys(AXES).forEach(function(a){ cov += PARTIES[p].s[a]||0; });
+    var damp = clamp((cov-3)/9, 0.25, 1);
+    /* Wählbarkeits-Faktor: Eine Partei, die real kaum wählbar ist (Klasse 3:
+       Mikro-/Ein-Themen-Parteien), kann dein "nächster Treffer" nicht sein –
+       ihre Nähe bleibt sichtbar, taucht aber nicht mehr im Kopf-Ergebnis auf. */
+    var sizeF = (SIZE[p]||3)===1 ? 1 : ((SIZE[p]||3)===2 ? 0.7 : 0.45);
+    /* Unzufriedenheit mit der bisherigen Politik richtet sich gegen die,
+       die bisher Politik machen (x.wandel<0 = Status-quo-/Regierungslager): */
+    var govt = (enttaeuschtPts>=2 && PARTIES[p].x.wandel<0) ? Math.pow(0.85, enttaeuschtPts) : 1;
+    var pct = den>0 ? Math.round(100*num/den) : 50;
+    pct = Math.round(pct*damp*sizeF*govt*Math.pow(0.65, veto));
+    res.push({k:p, pct:Math.max(1,pct), diffs:diffs, veto:veto});
+  });
+  res.sort(function(a,b){ return b.pct - a.pct; });
+  var top = res[0].k;
+  var topBig = null;
+  for (var ri=0; ri<res.length; ri++){ if (BIG7.indexOf(res[ri].k)>=0){ topBig = res[ri].k; break; } }
+
+  /* 4) Kausalkette je Achse: deine Richtung + Belege + nah/ferne Parteien */
+  var achsen = [];
+  Object.keys(AXES).forEach(function(a){
+    if (cnt[a]===0) return;
+    var u = user[a];
+    if (Math.abs(u)<0.45) return;
+    var nah = [], fern = [];
+    PK.forEach(function(p){
+      var d = Math.abs(u - PARTIES[p].x[a]);
+      if (d<=0.6) nah.push({p:p, d:d});
+      else if (d>=1.2) fern.push({p:p, d:d});
+    });
+    if (!nah.length && !fern.length) return;
+    nah.sort(function(x,y){ return x.d-y.d; });
+    fern.sort(function(x,y){ return y.d-x.d; });
+    achsen.push({a:a, u:u, dir:(u>0?AXES[a].pos:AXES[a].neg), ev:ev[a],
+                 nah:nah.slice(0,3).map(function(x){return x.p;}),
+                 fern:fern.slice(0,2).map(function(x){return x.p;})});
+  });
+  achsen.sort(function(x,y){ return Math.abs(y.u)*y.nah.length - Math.abs(x.u)*x.nah.length; });
+
+  /* 5) Nichtwähler-Index (Prädiktoren der Wahlforschung, Enttäuschung als Kipp-Faktor) */
+  var base = pts.interesse + pts.vertrauen + pts.wirksamkeit + pts.pflicht + pts.praktisch + pts.sozial + stoerPts + selfNv;
+  var baseMax = mx.interesse + mx.vertrauen + mx.wirksamkeit + mx.pflicht + mx.praktisch + mx.sozial + stoerMax + selfMax;
+  var nv = base;
+  if (mx.wirksamkeit>0 && pts.wirksamkeit/mx.wirksamkeit >= 0.55 && enttaeuschtPts>=1){
+    nv += enttaeuschtPts*1.5;
+  } else if (enttaeuschtPts>=2 && protestPts>=2){
+    nv -= 2;
+  } else if (enttaeuschtPts>=2){
+    nv += 0.5;
+  }
+  nv -= protestPts*0.75;
+  var NV_MAX = baseMax + 4.5;
+  nv = clamp(nv, 0, NV_MAX);
+  var nvPct = Math.round(100*nv/NV_MAX);
+
+  var dimsPct = {};
+  ['interesse','vertrauen','wirksamkeit','pflicht','praktisch','sozial'].forEach(function(a){
+    dimsPct[a] = mx[a]>0 ? pts[a]/mx[a] : 0;
+  });
+
+  return {res:res, top:top, topBig:topBig, user:user, cnt:cnt, ev:ev, achsen:achsen,
+          engagement:engagement, nvPct:nvPct, dimsPct:dimsPct,
+          enttaeuscht:enttaeuschtPts, protest:protestPts, selfIdx:selfIdx};
+}
+
+/* ---------- Ergebnis-Hilfen ---------- */
+function pmini(k){
+  return '<span class="pmini"><span class="dot" style="background:'+PARTIES[k].c+'"></span>'+PARTIES[k].n+'</span>';
+}
+/* Richtung auf einer Achse in Worten (du ↔ Partei) */
+function sideW(a, v){
+  return v>0.45 ? AXES[a].pos : (v<-0.45 ? AXES[a].neg : 'Mitte');
+}
+/* „Warum steht diese Partei oben?“ – die stärksten Annäherungen und der
+   größte Gegensatz, mit deinen eigenen Achsen-Positionen als Beleg. */
+function warumBlock(r, k){
+  if (!r.cnt) return '';
+  var rows = [];
+  Object.keys(AXES).forEach(function(a){
+    if (!r.cnt[a]) return;
+    var sal = PARTIES[k].s[a]||0;
+    if (!sal) return;
+    var conf = r.cnt[a]>=3 ? 1 : (r.cnt[a]===2 ? 0.84 : 0.67);
+    var u = r.user[a], x = PARTIES[k].x[a];
+    rows.push({a:a, u:u, x:x, d:Math.abs(u-x), w:sal*conf});
+  });
+  if (!rows.length) return '';
+  /* Nur Achsen mit klarer Richtung auf mindestens einer Seite –
+     „Mitte ↔ Mitte“ ist kein Beleg, sondern Rauschen. */
+  var klar = rows.filter(function(x){ return Math.abs(x.u)>=0.45 || Math.abs(x.x)>=0.7; });
+  klar.sort(function(p,q){ return p.d-q.d; });
+  var nah = klar.slice(0,3);
+  if (!nah.length) return '';
+  var h = '<div class="axbox" style="margin-top:8px"><b>Warum '+PARTIES[k].n+' oben steht:</b> ';
+  h += nah.map(function(x){
+    return AXES[x.a].n+' (du: '+sideW(x.a,x.u)+' ↔ '+PARTIES[k].n+': '+sideW(x.a,x.x)+')';
+  }).join(' · ');
+  var wide = rows.filter(function(x){ return x.d>=1.1 && Math.abs(x.u)>=0.8; })
+                 .sort(function(p,q){ return q.d-p.d; }).slice(0,2);
+  if (wide.length) h += '<br><span class="small" style="color:#9aa3b5">Größter Gegensatz: '+wide.map(function(x){
+    return AXES[x.a].n+' – du: '+sideW(x.a,x.u)+', '+PARTIES[k].n+': '+sideW(x.a,x.x);
+  }).join('; ')+'</span>';
+  h += '</div>';
+  return h;
+}
+function typOf(r){
+  var e = r.engagement;
+  if (r.nvPct>=55 && e>=10) return {t:'Der Widersprüchliche', d:'Du hast klare Meinungen – viele sogar ('+e+' Positionen mit klarer Richtung). Und trotzdem bist du weit von der Wahl entfernt. Genau darum geht es: <b>Nichtwählen heißt nicht unpolitisch sein.</b> Die Forschung nennt das „politische Entfremdung“ – die Menschen sind da, aber die Politik für sie nicht erreichbar.'};
+  if (r.nvPct<=25 && r.enttaeuscht>=2) return {t:'Die Enttäuschte, die trotzdem geht', d:'Unzufrieden mit der Politik – aber du gehst trotzdem wählen, weil Nichtwählen für dich nichts ändert. Das Muster ist in der Forschung gut belegt: Enttäuschung allein macht selten zum Nichtwähler.'};
+  if (r.nvPct<=25) return {t:'Der sichere Wähler-Typ', d:'Wählen ist für dich selbstverständlich: Interesse und Pflichtgefühl tragen dich, Enttäuschung kippt dich nicht.'};
+  if (r.nvPct<=50 && r.protest>=2) return {t:'Die Protest-Wählerin', d:'Enttäuscht, aber nicht resigniert: Du würdest wählen, um etwas zu zeigen – Protest-Wahl statt Zuhausebleiben. Genau diese Gruppe bringt Umbruchs-Wahlen zustande.'};
+  if (r.nvPct<=50) return {t:'Der Kipp-Kandidat', d:'Du schwebst zwischen Wählen und Zuhausebleiben. Was kippt: das Gefühl, dass deine Stimme zählt – und ob jemand dich persönlich abholt.'};
+  if (r.nvPct<=75) return {t:'Der Wahlverdrossene', d:'Die Distanz ist gewachsen: weniger Interesse, weniger Vertrauen. So entstehen Nichtwähler – schleichend, nicht plötzlich. Jede ungelöste Krise, die die Politik nicht schafft, verschiebt dich weiter.'};
+  return {t:'Das Nichtwähler-Profil', d:'Resignation oder Distanz überwiegen klar. Das ist das Muster, das die Wahlforschung als dauerhafte Nichtwahl kennt: „Die da oben kümmern sich eh nicht um uns.“'};
+}
+function rueckhol(r){
+  var out = [], P = r.dimsPct;
+  if (P.wirksamkeit<=0.4) out.push('<b>Wirksamkeit erleben:</b> Eine Stimme, die tatsächlich zählt – knappe Ergebnisse, Nachzählungen, ein Bürgerentscheid, den die Beteiligten gedreht haben. Wer erlebt hat, dass Stimmen zählen, geht wieder hin.');
+  if (P.vertrauen<=0.4) out.push('<b>Erfolge sichtbar machen:</b> Konkret benannte Dinge, die zuletzt besser wurden – statt Dauerkritik in den Medien. Vertrauen wächst an Beispielen, nicht an Versprechen.');
+  if (P.interesse<=0.4) out.push('<b>Persönlicher Einstieg:</b> Ein Thema, das dich direkt trifft (Ausbildungsplätze, Nebenkosten, die Buslinie), erklärt von jemandem, den du kennst. Politisches Interesse entsteht über persönliche Bezüge – nicht über Schlagzeilen.');
+  if (P.praktisch<=0.4) out.push('<b>Hürden raus:</b> Briefwahl-Unterlagen, die ohne Anmeldung kommen, Wahl-Vergleich am Handy, Wahllokal im Supermarkt. Jede ersparte Hürde erhöht die Beteiligung messbar.');
+  if (P.sozial<=0.4) out.push('<b>Gemeinsam hingehen:</b> Der stärkste Hebel überhaupt – Menschen gehen wählen, wenn Familie oder Freunde mitgehen. Wählen ist sozial, nicht nur politisch.');
+  if (r.enttaeuscht>=2) out.push('<b>Protest statt Verweigerung:</b> Nichtwählen wird als Verzicht gezählt und ändert nichts – eine Stimme für die Opposition aber wird es auch. Wer wütend ist, hat zwei Ventile: zuhause bleiben oder kreuzen.');
+  return out.slice(0,3);
+}
+function bandName(p){
+  if (p<=25) return {t:'Wahrscheinlich wählend', c:'b-green'};
+  if (p<=50) return {t:'Kipp-Kandidat(in)', c:'b-yellow'};
+  if (p<=75) return {t:'Nichtwahl-Risiko', c:'b-orange'};
+  return {t:'Nichtwähler-Profil', c:'b-red'};
+}
+function barRow(k, pct, green, tag){
+  var pp = PARTIES[k];
+  return '<div class="partybar"><span class="dot" style="background:'+(green?'#16a34a':pp.c)+'"></span>'+
+    '<span class="pname">'+pp.n+(tag?' <b style="color:#16a34a">'+tag+'</b>':'')+'</span>'+
+    '<span class="track"><span class="fill" style="width:'+Math.max(pct,4)+'%;background:'+(green?'#16a34a':pp.c)+'"></span></span>'+
+    '<span class="pct">'+pct+' %</span></div>';
+}
+
+/* ---------- Hauptergebnis ---------- */
+function renderResult(r){
+  var typ = typOf(r);
+  var h = '<span class="pill">Teil 1 · Dein Hauptergebnis</span>';
+  h += '<h1>Deine Distanz zur Wahl</h1>';
+  h += '<span class="badge '+bandName(r.nvPct).c+'">'+typ.t+' · '+r.nvPct+'/100</span>';
+  h += '<div class="gauge"><span class="pin" style="left:'+clamp(r.nvPct,2,98)+'%">'+r.nvPct+'</span></div>';
+  h += '<p class="small" style="color:#c7cad4">0 = wählt (bzw. würde wählen) · 100 = typisches Nichtwähler-Profil. Der Index baut auf den Faktoren auf, die die Wahlforschung als stärkste Prädiktoren kennt.</p>';
+  h += '<p>'+typ.d+'</p>';
+
+  /* stärkster Faktor + Begründung */
+  var main = null, best = -1;
+  Object.keys(r.dimsPct).forEach(function(a){
+    if (r.dimsPct[a]>best){ best = r.dimsPct[a]; main = a; }
+  });
+  if (main && best>=0.45){
+    h += '<p><b>Dein stärkster Faktor: '+DIMS[main].n+'.</b> '+DIMS[main].txt+'</p>';
+  }
+  if (r.enttaeuscht>=2){
+    if (r.protest>=2 && r.dimsPct.wirksamkeit<0.55){
+      h += '<p><b>Zur Unzufriedenheit:</b> Du bist deutlich enttäuscht von der Politik – aber nach allem, was die Forschung zeigt, macht dich das <b>nicht</b> zum Nichtwähler: Unzufriedene, die noch glauben, dass Wählen etwas bewirken kann, gehen meist hin und wählen protestierend. Deine Antworten zeigen genau dieses Protest-Potenzial.</p>';
+    } else if (r.dimsPct.wirksamkeit>=0.55){
+      h += '<p><b>Zur Unzufriedenheit:</b> Enttäuschung plus Resignation ist die Kombination, die laut Forschung am ehesten dauerhaft von der Wahl fernhält – sauer auf die Politik und gleichzeitig der Meinung, dass die eigene Stimme nichts ändert. Bei dir ist genau dieses Muster erfüllt.</p>';
+    } else {
+      h += '<p><b>Zur Unzufriedenheit:</b> Enttäuschung ist ein Kipp-Faktor. Sie kann zur Protestwahl treiben – oder, wenn zusätzlich das Vertrauen in Wahlen verloren geht, zur Enthaltung. Bei dir ist die Richtung noch offen.</p>';
+    }
+  }
+  /* Was würde dich zurückbringen */
+  var rh = rueckhol(r);
+  if (rh.length){
+    h += '<div class="reveal"><b>Was würde dich (zurück) an die Urne bringen?</b>';
+    rh.forEach(function(t){ h += '<p class="small" style="margin:8px 0 0">'+t+'</p>'; });
+    h += '</div>';
+  }
+  /* Faktoren-Balken */
+  Object.keys(r.dimsPct).forEach(function(a){
+    var v = Math.round(100*r.dimsPct[a]);
+    h += '<div class="partybar" style="opacity:.92"><span class="pname" style="width:130px">'+DIMS[a].n+'</span><span class="track" style="background:#333d4d"><span class="fill" style="width:'+Math.max(v,3)+'%;background:#a5b4fc"></span></span><span class="pct">'+v+' %</span></div>';
+  });
+  h += '<div class="quote"><span class="qmark">Selbstauskunft:</span> „'+(r.selfIdx!==null && r.selfIdx!==undefined ? SELF[r.selfIdx].t : 'keine Angabe')+'“</div>';
+
+  /* ---- Teil 2: Deine Standpunkte ---- */
+  h += '<span class="pill" style="margin-top:26px;display:inline-block">Teil 2 · Deine Standpunkte</span>';
+  h += '<h1>Was du denkst – und wer nah bei dir ist</h1>';
+  h += '<p class="small mut">Du hast <b>'+r.engagement+' Antworten mit klarer Richtung</b> gegeben. Das ist der Gegenbeweis zur Behauptung „Nichtwähler sind unpolitisch“: Distanz zur Wahl heißt nicht Distanz zu Themen.</p>';
+
+  if (r.achsen.length){
+    h += '<h3>Deine Kausalkette: Position → wer nah ist, wer fern</h3>';
+    r.achsen.slice(0,4).forEach(function(ax){
+      h += '<div class="axbox"><b>'+AXES[ax.a].n+':</b> du: '+ax.dir;
+      if (ax.ev.length) h += ' <span class="small mut">(Beleg: „'+ax.ev.join('“, „')+'“)</span>';
+      if (ax.nah.length) h += '<br><span class="small mut">nah bei dir:</span> '+ax.nah.map(pmini).join(' ');
+      if (ax.fern.length) h += '<br><span class="small mut">klar fern:</span> '+ax.fern.map(pmini).join(' ');
+      h += '</div>';
+    });
+  }
+
+  var p = PARTIES[r.top], pct = r.res[0].pct;
+  h += '<h3>Deine nächsten Parteien</h3>';
+  h += '<p class="small mut" style="margin:4px 0 8px">Das ist <b>keine Wahlempfehlung</b> – nur die rechnerisch nächsten Positionen zu deinen Antworten.</p>';
+  h += barRow(r.top, pct, true, '← am nächsten');
+  if ((SIZE[r.top]||3)>1) h += '<p class="small mut" style="margin:4px 0 0">⚠ ' + p.n + ' ist eine Kleinpartei (2025 weit unter 1 %) – rechnerisch nah, real aber kaum wählbar. Die 7 größten Parteien sind unten als Realitäts-Check.</p>';
+  r.res.slice(1,3).forEach(function(rr){ h += barRow(rr.k, rr.pct, false, ''); });
+  h += warumBlock(r, r.top);
+  h += '<p class="small mut" style="margin-top:6px">Nähe in %: gewichteter Gauß-Abstand zwischen deinem Profil und der Partei-Position auf jeder Achse, auf der du Position bezogen hast – nichts wird verwässert. Parteien mit dünnem Programm oder ohne realen Einzug (Kleinparteien) werden über Reichweite- und Wählbarkeits-Faktor abgewertet; steht eine Partei einer klar geäußerten Haltung von dir diametral gegenüber (z. B. Waffenlieferungen), wird sie zusätzlich abgewertet.</p>';
+  var bigTop = r.res.filter(function(rr){ return rr.k===r.topBig; })[0];
+  h += '<p class="small">Wenn du nur die <b>7 größten Parteien</b> als realistische Option betrachtest: <b style="color:'+PARTIES[r.topBig].c+'">'+PARTIES[r.topBig].n+'</b> ('+bigTop.pct+' %) wäre dein nächster Treffer.</p>';
+
+  h += '<details style="margin-top:10px"><summary style="cursor:pointer;color:#9aa3b5;font-size:.9rem">Alle 28 Parteien im Überblick</summary><div style="margin-top:10px">';
+  r.res.slice(3).forEach(function(rr){ h += barRow(rr.k, rr.pct, false, ''); });
+  h += '</div></details>';
+
+  h += '<p class="small mut" style="margin-top:14px">'+p.d+'</p>';
+
+  /* Ergebnis-Code */
+  h += '<div class="card" style="margin-top:16px"><h3>Ergebnis-Code für die Klassen-Statistik</h3>';
+  h += '<p class="small mut">Code kopieren und auf der Statistik-Seite einfügen – ohne Server, ohne Anmeldung.</p>';
+  h += '<textarea class="code" id="codeout" readonly>'+encodeRun()+'</textarea>';
+  h += '<div class="btnrow"><button class="btn" id="btn-copy">Code kopieren</button><button class="btn ghost" id="btn-restart">Neu starten</button><button class="btn ghost" id="btn-tostats">Klassen-Statistik</button></div></div>';
+  $('v-result').innerHTML = h;
+  $('btn-copy').addEventListener('click', function(){
+    $('codeout').select();
+    try { document.execCommand('copy'); } catch(e){}
+  });
+  $('btn-restart').addEventListener('click', function(){ resetAll(); nav('v-q'); render(); });
+  $('btn-tostats').addEventListener('click', function(){ renderStats(); nav('v-stats'); });
+}
+
+/* ---------- Ergebnis-Code ---------- */
+function encodeRun(){
+  return st.ans.map(function(a){ return a===null ? '-' : a.toString(36); }).join('')+'|'+st.stSel.join(',');
+}
+function decodeRun(code){
+  var parts = code.trim().split('|');
+  if (!parts[0] || parts[0].length !== TOTAL) return null;
+  var ans = [];
+  for (var i=0;i<TOTAL;i++){
+    var c = parts[0][i];
+    ans.push(c==='-' ? null : parseInt(c,36));
+    if (c!=='-' && isNaN(ans[i])) return null;
+  }
+  var sel = (parts[1]||'').length ? parts[1].split(',').map(Number) : [];
+  return {ans:ans, sel:sel};
+}
+
+/* ---------- Statistik ---------- */
+function getRuns(){ try { return JSON.parse(localStorage.getItem('ds_runs')||'[]'); } catch(e){ return []; } }
+function saveRun(r){
+  var runs = getRuns();
+  var typ = typOf(r).t;
+  runs.push({t:Date.now(), p:r.top, pct:r.res[0].pct, nv:r.nvPct, pb:r.topBig, ty:typ});
+  try { localStorage.setItem('ds_runs', JSON.stringify(runs)); } catch(e){}
+}
+function renderStats(){
+  var runs = getRuns();
+  var h = '<span class="pill">Klassen-Statistik</span>';
+  h += '<h1>Alle Testläufe auf diesem Gerät</h1>';
+  h += '<p class="small mut">Ergebnisse bleiben lokal gespeichert (localStorage). Ergebnisse von anderen Geräten kommen über den Ergebnis-Code dazu.</p>';
+  h += '<div class="card"><div class="statgrid"><div class="statbox"><b>'+runs.length+'</b>Testläufe</div><div class="statbox"><b>'+(runs.length?Math.round(runs.reduce(function(s,r){return s+r.nv;},0)/runs.length):'–')+'</b>Ø Distanz-Index</div></div>';
+  if (runs.length){
+    h += '<h3 style="margin-top:16px">Wer-wählt-wer-nicht-Verteilung</h3>';
+    var tc = {};
+    runs.forEach(function(r){ tc[r.ty]=(tc[r.ty]||0)+1; });
+    Object.keys(tc).sort(function(a,b){ return tc[b]-tc[a]; }).forEach(function(ty){
+      var v = Math.round(100*tc[ty]/runs.length);
+      h += '<div class="partybar"><span class="pname" style="width:auto;flex:1">'+ty+'</span><span class="track" style="background:#333d4d"><span class="fill" style="width:'+Math.max(v,3)+'%;background:#a5b4fc"></span></span><span class="pct">'+tc[ty]+'</span></div>';
+    });
+    h += '<h3 style="margin-top:16px">Parteien-Verteilung (nächste Partei je Person)</h3>';
+    var cnt = {}; PK.forEach(function(p){ cnt[p]=0; });
+    runs.forEach(function(r){ if (cnt[r.p]!==undefined) cnt[r.p]++; });
+    var rows = PK.map(function(p){ return {p:p, c:cnt[p]}; }).sort(function(a,b){ return b.c-a.c; });
+    rows.forEach(function(row){
+      var pct = Math.round(100*row.c/runs.length);
+      h += '<div class="partybar"><span class="dot" style="background:'+PARTIES[row.p].c+'"></span><span class="pname">'+PARTIES[row.p].n+'</span><span class="track"><span class="fill" style="width:'+pct+'%;background:'+PARTIES[row.p].c+'"></span></span><span class="pct">'+row.c+'</span></div>';
+    });
+    h += '<h3 style="margin-top:16px">Beste der 7 größten Parteien (je Person)</h3>';
+    var cnt2 = {}; BIG7.forEach(function(p){ cnt2[p]=0; });
+    runs.forEach(function(r){ if (r.pb && cnt2[r.pb]!==undefined) cnt2[r.pb]++; });
+    BIG7.map(function(p){ return {p:p, c:cnt2[p]}; }).sort(function(a,b){ return b.c-a.c; }).forEach(function(row){
+      var pct = Math.round(100*row.c/runs.length);
+      h += '<div class="partybar"><span class="dot" style="background:'+PARTIES[row.p].c+'"></span><span class="pname">'+PARTIES[row.p].n+'</span><span class="track"><span class="fill" style="width:'+pct+'%;background:'+PARTIES[row.p].c+'"></span></span><span class="pct">'+row.c+'</span></div>';
+    });
+    h += '<h3 style="margin-top:16px">Letzte Läufe</h3><ul class="result-list">';
+    runs.slice(-8).reverse().forEach(function(r){
+      var dt = new Date(r.t);
+      h += '<li>'+dt.toLocaleDateString('de-DE')+' '+dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' – '+PARTIES[r.p].n+' ('+r.pct+' %) · Distanz '+r.nv+'/100 · '+r.ty+'</li>';
+    });
+    h += '</ul>';
+  } else {
+    h += '<p class="small mut" style="margin-top:12px">Noch keine Läufe. Mache den Test oder füge einen Ergebnis-Code ein.</p>';
+  }
+  h += '<h3 style="margin-top:16px">Ergebnis-Code einfügen</h3>';
+  h += '<textarea class="code" id="codein" placeholder="Code hier einfügen"></textarea>';
+  h += '<div class="btnrow"><button class="btn" id="btn-load">Code laden</button><button class="btn ghost" id="btn-tostart">Zurück zum Start</button></div>';
+  h += '<p class="small mut" id="loadmsg" style="margin-top:8px"></p></div>';
+  $('v-stats').innerHTML = h;
+  $('btn-load').addEventListener('click', function(){
+    var dec = decodeRun($('codein').value);
+    var msg = $('loadmsg');
+    if (!dec){ msg.textContent = 'Code konnte nicht gelesen werden – bitte komplett kopieren.'; return; }
+    st.ans = dec.ans; st.stSel = dec.sel; st.done = true;
+    var r = compute();
+    saveRun(r);
+    renderStats();
+    document.getElementById('loadmsg').textContent = 'Ergebnis hinzugefügt: '+PARTIES[r.top].n+' · Distanz '+r.nvPct+'/100.';
+  });
+  $('btn-tostart').addEventListener('click', function(){ nav('v-start'); });
+}
+
+/* ---------- Fakten ---------- */
+function renderFacts(){
+  var h = '<span class="pill">Hintergrund</span>';
+  h += '<h1>Warum Menschen nicht wählen</h1>';
+  FACTS.forEach(function(f){ h += '<div class="fact"><b>'+f.b+'</b><p class="small">'+f.t+'</p></div>'; });
+  h += '<div class="btnrow"><button class="btn ghost" id="btn-tostart2">Zurück zum Start</button></div>';
+  $('v-facts').innerHTML = h;
+  $('btn-tostart2').addEventListener('click', function(){ nav('v-start'); });
+}
+
+/* ---------- Start ---------- */
+$('btn-start').addEventListener('click', function(){ resetAll(); nav('v-q'); render(); });
+$('btn-facts').addEventListener('click', function(){ renderFacts(); nav('v-facts'); });
+$('btn-stats').addEventListener('click', function(){ renderStats(); nav('v-stats'); });
+</script>
+</body>
+</html>
